@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find My Foods - ร้านอร่อยคลองสาม ปทุมธานี</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body { font-family: 'Kanit', sans-serif; }
+    </style>
+</head>
+<body class="bg-orange-50 min-h-screen text-gray-800">
+
+    <!-- Header & Search -->
+    <header class="bg-gradient-to-r from-orange-500 to-amber-500 text-white py-10 px-4 shadow-lg text-center relative overflow-hidden">
+        <div class="max-w-3xl mx-auto relative z-10">
+            <span class="inline-block bg-white/20 backdrop-blur-md px-4 py-1 rounded-full text-xs font-semibold mb-3 tracking-wide">
+                คลองสาม • คลองหลวง • ปทุมธานี
+            </span>
+            <h1 class="text-3xl md:text-5xl font-extrabold mb-3 flex items-center justify-center gap-2">
+                🍳 Find My Foods
+            </h1>
+            <p class="text-orange-100 text-sm md:text-base mb-6 font-light">
+                หิวเมื่อไหร่ ค้นหาร้านอร่อย คาเฟ่ ชิลๆ ใกล้ตัวคุณได้ทันที!
+            </p>
+
+            <!-- Search Box -->
+            <div class="bg-white p-2 rounded-full shadow-2xl flex items-center max-w-xl mx-auto">
+                <input type="text" id="searchInput" placeholder="พิมพ์ชื่อร้าน, ประเภทอาหาร เช่น ก๋วยเตี๋ยว, กาแฟ..." 
+                       class="w-full px-5 py-3 text-gray-700 focus:outline-none text-sm md:text-base rounded-full"
+                       onkeyup="if(event.key === 'Enter') handleSearch()">
+                <button onclick="handleSearch()" 
+                        class="bg-orange-600 hover:bg-orange-700 text-white px-6 py-3 rounded-full font-medium transition duration-200 shadow-md shrink-0 text-sm md:text-base">
+                    ค้นหา
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-4xl mx-auto px-4 py-8">
+        
+        <!-- Category Filter Buttons -->
+        <div class="flex flex-wrap gap-2 justify-center mb-8" id="categoryContainer">
+            <button onclick="filterCategory('ทั้งหมด')" class="cat-btn active bg-orange-500 text-white px-4 py-2 rounded-full text-sm font-medium shadow-sm transition">ทั้งหมด</button>
+            <button onclick="filterCategory('อาหารตามสั่ง')" class="cat-btn bg-white text-gray-600 hover:bg-orange-100 px-4 py-2 rounded-full text-sm font-medium shadow-sm transition">อาหารตามสั่ง</button>
+            <button onclick="filterCategory('ก๋วยเตี๋ยว')" class="cat-btn bg-white text-gray-600 hover:bg-orange-100 px-4 py-2 rounded-full text-sm font-medium shadow-sm transition">ก๋วยเตี๋ยว</button>
+            <button onclick="filterCategory('คาเฟ่')" class="cat-btn bg-white text-gray-600 hover:bg-orange-100 px-4 py-2 rounded-full text-sm font-medium shadow-sm transition">คาเฟ่ & ชาชง</button>
+            <button onclick="filterCategory('สเต๊ก')" class="cat-btn bg-white text-gray-600 hover:bg-orange-100 px-4 py-2 rounded-full text-sm font-medium shadow-sm transition">สเต๊ก & ปิ้งย่าง</button>
+        </div>
+
+        <!-- Section Title & Result Count -->
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                🌟 <span id="sectionTitle">ร้านอาหารทั้งหมด</span>
+            </h2>
+            <span id="resultCount" class="text-xs bg-orange-200 text-orange-800 font-semibold px-3 py-1 rounded-full">
+                0 ร้าน
+            </span>
+        </div>
+
+        <!-- Restaurant Cards Grid Container -->
+        <div id="restaurantGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Data will be loaded dynamically via JavaScript below -->
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400 text-center py-6 text-xs mt-12 border-t border-gray-800">
+        <p>Find My Foods คลองสาม ปทุมธานี © 2026 | พร้อมเสิร์ฟความอร่อยทุกมื้อ</p>
+    </footer>
+
+    <!-- JavaScript Data & Functions -->
+    <script>
+        // ข้อมูลร้านอาหารภายในคลองสาม และใกล้เคียง
+        const restaurants = [
+            {
+                name: "ร้านเจ๊เพ็ญ อาหารตามสั่ง คลองสาม",
+                category: "อาหารตามสั่ง",
+                tag: "อาหารตามสั่ง",
+                address: "ซอยคลองสาม 1/2 ต.คลองสาม อ.คลองหลวง ปทุมธานี",
+                rating: 4.5,
+                reviews: 84,
+                price: "฿40-80",
+                phone: "0812345678",
+                hours: "ทุกวัน 08:00-20:00",
+                img: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&q=80"
+            },
+            {
+                name: "ก๋วยเตี๋ยวเรือยกครก คลองสาม",
+                category: "ก๋วยเตี๋ยว",
+                tag: "ก๋วยเตี๋ยว",
+                address: "เลียบคลองสาม ต.คลองสาม อ.คลองหลวง ปทุมธานี",
+                rating: 4.6,
+                reviews: 210,
+                price: "฿50-100",
+                phone: "0898765432",
+                hours: "ทุกวัน 09:00-17:00",
+                img: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=500&q=80"
+            },
+            {
+                name: "ทองดี แฟคทอรี่ คาเฟ่ (Thongdee Factory Cafe)",
+                category: "คาเฟ่",
+                tag: "คาเฟ่",
+                address: "77/3 ต.คลองสาม อ.คลองหลวง ปทุมธานี 12120",
+                rating: 4.6,
+                reviews: 319,
+                price: "฿80-200",
+                phone: "0851239988",
+                hours: "ทุกวัน 08:30-18:30",
+                img: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=500&q=80"
+            },
+            {
+                name: "สเต๊กลุงใหญ่ คลองสาม",
+                category: "สเต๊ก",
+                tag: "สเต๊ก",
+                address: "88/8 ถนนคลองหลวง ต.คลองสาม อ.คลองหลวง ปทุมธานี 12120",
+                rating: 4.4,
+                reviews: 132,
+                price: "฿100-250",
+                phone: "0899196970",
+                hours: "ทุกวัน 11:00-21:30",
+                img: "https://images.unsplash.com/photo-1544025162-d76694265947?w=500&q=80"
+            },
+            {
+                name: "ชาชงดี คลองสาม",
+                category: "คาเฟ่",
+                tag: "เครื่องดื่ม & ชาชง",
+                address: "หน้าหมู่บ้านพฤกษา คลองสาม ปทุมธานี",
+                rating: 4.8,
+                reviews: 95,
+                price: "฿35-75",
+                phone: "0823344556",
+                hours: "เปิด จ.-ส. 07:00-18:00",
+                img: "https://images.unsplash.com/photo-1517256064527-09c73fc73e38?w=500&q=80"
+            }
+        ];
+
+        let currentCategory = 'ทั้งหมด';
+
+        // แสดงผลร้านอาหาร
+        function renderRestaurants(list) {
+            const grid = document.getElementById('restaurantGrid');
+            const countTag = document.getElementById('resultCount');
+            grid.innerHTML = '';
+            
+            countTag.innerText = `${list.length} ร้าน`;
+
+            if (list.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 bg-white rounded-2xl shadow-sm">
+                        <p class="text-4xl mb-2">🔍</p>
+                        <p class="text-gray-500 font-medium">ไม่พบร้านอาหารที่ตรงกับการค้นหา</p>
+                        <button onclick="filterCategory('ทั้งหมด')" class="mt-4 text-orange-600 underline text-sm">ดูร้านทั้งหมด</button>
+                    </div>
+                `;
+                return;
+            }
+
+            list.forEach(item => {
+                const card = `
+                    <div class="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition duration-300 border border-orange-100 flex flex-col justify-between">
+                        <div>
+                            <div class="relative h-48 overflow-hidden">
+                                <img src="${item.img}" alt="${item.name}" class="w-full h-full object-cover">
+                                <span class="absolute top-3 right-3 bg-orange-500 text-white text-xs px-3 py-1 rounded-full font-semibold shadow">
+                                    ${item.tag}
+                                </span>
+                            </div>
+                            <div class="p-5">
+                                <h3 class="font-bold text-lg text-gray-800 mb-1 leading-snug">${item.name}</h3>
+                                <div class="flex items-center gap-1 text-xs text-amber-500 mb-2">
+                                    <span>★ ${item.rating}</span>
+                                    <span class="text-gray-400">(${item.reviews} รีวิว)</span>
+                                    <span class="text-gray-300">•</span>
+                                    <span class="text-gray-600 font-medium">${item.price}</span>
+                                </div>
+                                <p class="text-xs text-gray-500 mb-2 flex items-start gap-1">
+                                    📍 <span>${item.address}</span>
+                                </p>
+                                <p class="text-xs text-gray-500 flex items-center gap-1">
+                                    ⏰ <span>${item.hours}</span>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="px-5 pb-5 pt-0">
+                            <a href="tel:${item.phone}" class="block text-center bg-orange-100 hover:bg-orange-200 text-orange-700 text-xs font-semibold py-2.5 rounded-xl transition">
+                                📞 โทรสั่ง / สอบถาม: ${item.phone}
+                            </a>
+                        </div>
+                    </div>
+                `;
+                grid.innerHTML += card;
+            });
+        }
+
+        // กรองประเภท
+        function filterCategory(cat) {
+            currentCategory = cat;
+            document.getElementById('searchInput').value = '';
+            document.getElementById('sectionTitle').innerText = cat === 'ทั้งหมด' ? 'ร้านอาหารทั้งหมด' : `หมวดหมู่: ${cat}`;
+            
+            // เปลี่ยนสไตล์ปุ่มหมวดหมู่
+            const buttons = document.querySelectorAll('.cat-btn');
+            buttons.forEach(btn => {
+                if(btn.innerText.includes(cat) || (cat === 'ทั้งหมด' && btn.innerText === 'ทั้งหมด')) {
+                    btn.className = 'cat-btn active bg-orange-500 text-white px-4 py-2 rounded-full text-sm font-medium shadow-sm transition';
+                } else {
+                    btn.className = 'cat-btn bg-white text-gray-600 hover:bg-orange-100 px-4 py-2 rounded-full text-sm font-medium shadow-sm transition';
+                }
+            });
+
+            if (cat === 'ทั้งหมด') {
+                renderRestaurants(restaurants);
+            } else {
+                const filtered = restaurants.filter(r => r.category === cat);
+                renderRestaurants(filtered);
+            }
+        }
+
+        // ค้นหาข้อความ
+        function handleSearch() {
+            const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+            if (!keyword) {
+                filterCategory('ทั้งหมด');
+                return;
+            }
+            document.getElementById('sectionTitle').innerText = `ผลการค้นหา "${keyword}"`;
+            const filtered = restaurants.filter(r => 
+                r.name.toLowerCase().includes(keyword) || 
+                r.category.toLowerCase().includes(keyword) ||
+                r.address.toLowerCase().includes(keyword)
+            );
+            renderRestaurants(filtered);
+        }
+
+        // เริ่มต้นทำงานทันทีเมื่อเปิดหน้า
+        window.onload = () => {
+            renderRestaurants(restaurants);
+        };
+    </script>
+</body>
+</html>
